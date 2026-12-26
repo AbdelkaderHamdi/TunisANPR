@@ -1,0 +1,24 @@
+[package]
+name = "tunis-anpr"
+version = "0.1.0"
+description = "Tunisian Automatic Number Plate Recognition and gate access control"
+authors = ["TunisANPR"]
+edition = "2021"
+default-run = "tunis-anpr"
+
+[lib]
+name = "tunis_anpr_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "tunis-anpr"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+rusqlite = { version = "0.40", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
