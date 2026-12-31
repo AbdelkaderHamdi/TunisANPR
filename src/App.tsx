@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { backend } from './lib/backend';
 import type { SystemStatus } from './lib/types';
+import { subscribeCvStream } from './lib/cvClient';
+import type { CvDetection, CvMessage } from './lib/cvClient';
+import CvEnginePanel from './components/CvEnginePanel';
 
 const sections = ['Live Gate', 'Entry Logs', 'Registry / Whitelist', 'Camera & Settings'] as const;
 type Section = (typeof sections)[number];
@@ -9,6 +12,12 @@ export default function App() {
   const [section, setSection] = useState<Section>('Live Gate');
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [backendError, setBackendError] = useState('');
+  const [cvConnected, setCvConnected] = useState(false);
+  const [cvCameraConnected, setCvCameraConnected] = useState(false);
+  const [simulationMode, setSimulationMode] = useState(true);
+  const [modeMessage, setModeMessage] = useState('Starting CV worker connection…');
+  const [frame, setFrame] = useState<string | null>(null);
+  const [latestDetection, setLatestDetection] = useState<CvDetection | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -34,6 +43,24 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => subscribeCvStream({
+    onConnection: (connected) => {
+      setCvConnected(connected);
+      if (!connected) setModeMessage('CV worker unavailable — start cv_engine/main.py');
+    },
+    onMessage: (message: CvMessage) => {
+      if (message.type === 'status') {
+        setCvCameraConnected(message.cameraConnected);
+        setSimulationMode(message.simulationMode);
+        setModeMessage(message.message);
+      } else if (message.type === 'frame') {
+        setFrame(message.image_b64);
+      } else if (message.type === 'detection') {
+        setLatestDetection(message);
+      }
+    },
+  }), []);
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -55,8 +82,8 @@ export default function App() {
         </nav>
         <div className="connection-status">
           <span className="connection-item">
-            <i className={`dot ${system?.cameraConnected ? 'online' : 'offline'}`} />
-            Camera {system?.cameraConnected ? 'connected' : 'offline'}
+            <i className={`dot ${cvCameraConnected ? 'online' : 'offline'}`} />
+            Camera {cvCameraConnected ? 'connected' : simulationMode && cvConnected ? 'simulated' : 'offline'}
           </span>
           <span className="connection-separator">·</span>
           <span className="connection-item">
@@ -69,31 +96,29 @@ export default function App() {
       <main className="bootstrap-main">
         <div className="eyebrow">AUTOMATIC NUMBER PLATE RECOGNITION</div>
         <h1>{section}</h1>
-        <section className="bootstrap-card">
-          <div className="bootstrap-icon">T</div>
-          <h2>TunisANPR foundation initialized</h2>
-          <p>
-            The Tauri command bridge and local SQLite layer are scaffolded. The Live Gate
-            interface and CV sidecar are the next implementation stages.
-          </p>
-          <div className="health-grid">
-            <div>
-              <span className="health-label">DATABASE</span>
-              <strong className={system?.databaseConnected ? 'good' : 'muted'}>
-                {system?.databaseConnected ? 'SQLite ready' : 'Waiting for Tauri runtime'}
-              </strong>
-            </div>
-            <div>
-              <span className="health-label">CAMERA</span>
-              <strong className={system?.cameraConnected ? 'good' : 'muted'}>
-                {system?.cameraConnected ? 'Stream connected' : 'CV worker not connected'}
-              </strong>
-            </div>
-            <div>
-              <span className="health-label">MODE</span>
-              <strong className="good">{system?.simulationMode ? 'Simulation enabled' : 'Live mode'}</strong>
-            </div>
-          </div>
+        {section === 'Live Gate' ? (
+          <CvEnginePanel
+            connected={cvConnected}
+            cameraConnected={cvCameraConnected}
+            simulationMode={simulationMode}
+            modeMessage={modeMessage}
+            frame={frame}
+            detection={latestDetection}
+          />
+        ) : (
+          <section className="bootstrap-card">
+            <div className="bootstrap-icon">T</div>
+            <h2>{section} module</h2>
+            <p>
+              This module will be connected to the existing Rust and SQLite commands in the next UI implementation stage.
+              The CV worker continues running and streaming detections in the background.
+            </p>
+          </section>
+        )}
+        <section className="runtime-strip">
+          <div><span className="health-label">CV WORKER</span><strong className={cvConnected ? 'good' : 'muted'}>{cvConnected ? 'WebSocket connected' : 'Not connected'}</strong></div>
+          <div><span className="health-label">PIPELINE MODE</span><strong className="good">{simulationMode ? 'Simulation / Mock' : 'Live YOLO + OCR'}</strong></div>
+          <div><span className="health-label">SQLITE</span><strong className={system?.databaseConnected ? 'good' : 'muted'}>{system?.databaseConnected ? 'Connected' : 'Waiting for Tauri runtime'}</strong></div>
           {system?.databasePath && <code className="db-path">{system.databasePath}</code>}
           {backendError && <p className="runtime-note">Backend unavailable: {backendError}</p>}
         </section>
