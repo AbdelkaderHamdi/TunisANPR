@@ -4,6 +4,8 @@ import type {
   ApproveEntryInput,
   SystemStatus,
   VehicleRecord,
+  CvSettings,
+  CvSettingsInput,
 } from './types';
 
 export const backend = {
@@ -32,6 +34,9 @@ export const backend = {
 
   getSystemStatus: () => invoke<SystemStatus>('get_system_status'),
 
+  reportCvStatus: (cameraConnected: boolean, simulationMode: boolean) =>
+    invoke<void>('report_cv_status', { cameraConnected, simulationMode }),
+
   triggerGateBarrier: (direction: 'IN' | 'OUT') =>
     invoke<{
       accepted: boolean;
@@ -53,4 +58,18 @@ export const backend = {
   }) => invoke<VehicleRecord>('upsert_vehicle', { payload }),
 
   deleteVehicle: (plate: string) => invoke<boolean>('delete_vehicle', { plate }),
+
+  savePlateSnapshot: (imageB64: string, plate: string) =>
+    invoke<string>('save_plate_snapshot', { imageB64, plate }),
+
+  getPlateSnapshot: (path: string) => invoke<string>('get_plate_snapshot', { path }),
+
+  getCvSettings: () => invoke<CvSettings>('get_cv_settings'),
+
+  updateCvSettings: (payload: CvSettingsInput) =>
+    invoke<CvSettings>('update_cv_settings', { payload }),
+
+  startCvWorker: () => invoke<string>('start_cv_worker'),
+
+  stopCvWorker: () => invoke<string>('stop_cv_worker'),
 };

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TunisANPR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0f19; --panel:#111827; --line:#263244; --text:#e8eef8;
+  --muted:#8492a7; --blue:#3b82f6; --green:#10b981; --amber:#f59e0b;
+}
+* { box-sizing:border-box; }
+html, body { width:100%; height:100%; margin:0; overflow:hidden; }
+body { background:var(--bg); color:var(--text); font:13px Inter,sans-serif; }
+.app { height:100vh; min-height:0; display:flex; flex-direction:column; }
+header {
+  height:56px; flex:0 0 56px; display:flex; align-items:center;
+  justify-content:space-between; gap:20px; padding:0 24px;
+  border-bottom:1px solid var(--line); background:#0e1420;
+}
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; white-space:nowrap; }
+.logo { width:28px; height:28px; border-radius:8px; background:var(--blue); display:grid; place-items:center; }
+.logo svg { width:18px; }
+.connection { display:flex; align-items:center; justify-content:flex-end; gap:9px; color:#aab7c9; font-size:11px; white-space:nowrap; }
+.connection-item { display:inline-flex; align-items:center; gap:7px; }
+.dot { width:7px; height:7px; flex:0 0 7px; background:var(--green); border-radius:50%; box-shadow:0 0 8px #10b981; }
+main {
+  width:min(1440px, calc(100% - 48px)); min-height:0; flex:1; margin:0 auto;
+  display:flex; flex-direction:column; gap:14px; padding:18px 0 20px;
+}
+.heading { display:flex; justify-content:space-between; align-items:center; flex:0 0 auto; }
+.eyebrow { font-size:10px; color:var(--muted); letter-spacing:1.4px; text-transform:uppercase; }
+.heading h1 { font-size:21px; margin:5px 0 0; letter-spacing:-.5px; }
+.time { font:11px "JetBrains Mono"; color:var(--muted); }
+.workspace { display:grid; grid-template-columns:minmax(0, 1fr) minmax(310px, 32%); gap:14px; flex:1; min-height:0; }
+.card {
+  min-width:0; min-height:0; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 18px 50px #0003;
+}
+.card-head {
+  height:48px; flex:0 0 48px; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 16px;
+}
+.cam-title { display:flex; align-items:center; gap:9px; font-weight:600; font-size:12px; }
+.live { color:#ff747e; font-size:10px; white-space:nowrap; }
+.cam-meta { font:10px "JetBrains Mono"; color:var(--muted); white-space:nowrap; }
+.camera {
+  position:relative; flex:1; min-height:0; overflow:hidden;
+  background:linear-gradient(180deg,#263443 0%,#1b2937 32%,#111b27 33%,#0a1019 100%);
+}
+.camera:before {
+  content:""; position:absolute; left:0; right:0; top:32%; height:1px;
+  background:#b6c4d522; box-shadow:0 7px 0 #b6c4d511,0 14px 0 #b6c4d508;
+}
+.camera:after {
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 4px,#ffffff04 5px);
+  pointer-events:none;
+}
+.gate { position:absolute; top:20%; height:43%; width:13px; background:linear-gradient(90deg,#526176,#111a27); border:1px solid #68778a55; }
+.gate.l { left:9%; } .gate.r { right:9%; }
+.barrier {
+  position:absolute; top:31%; left:9%; width:42%; height:7px; transform:rotate(-4deg);
+  background:repeating-linear-gradient(90deg,#eee 0 20px,#d84a50 20px 40px); box-shadow:0 3px 10px #0008;
+}
+.lane { position:absolute; left:50%; bottom:-5%; height:70%; border-left:1px dashed #c6d1df55; transform:perspective(140px) rotateX(35deg); }
+.edge { position:absolute; bottom:-5%; height:58%; border-left:2px solid #dce5f022; transform-origin:bottom; }
+.edge.l { left:22%; transform:rotate(10deg); } .edge.r { right:22%; transform:rotate(-10deg); }
+.car { position:absolute; width:28%; height:42%; left:40%; top:39%; transition:.45s; filter:drop-shadow(0 12px 10px #0009); }
+.body {
+  position:absolute; inset:18% 4% 0; background:linear-gradient(100deg,#182b3e,#54718a 48%,#1b2d3f);
+  border:1px solid #b2c6d466; clip-path:polygon(16% 0,84% 0,100% 25%,96% 100%,4% 100%,0 25%); border-radius:25%;
+}
+.glass {
+  position:absolute; top:17%; left:23%; width:54%; height:29%; background:linear-gradient(140deg,#243b50,#080e18);
+  border:1px solid #a7bed455; clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
+}
+.light { position:absolute; top:58%; width:12%; height:7%; background:#ffe8b2; box-shadow:0 0 12px #f3c56b; }
+.light.l { left:9%; } .light.r { right:9%; }
+.carplate {
+  position:absolute; bottom:12%; left:36%; width:28%; height:9%; background:#eee; color:#111;
+  text-align:center; font:6px "JetBrains Mono"; display:grid; place-items:center;
+}
+.box-detect {
+  position:absolute; left:37%; top:36%; width:34%; height:47%; border:2px solid var(--green);
+  box-shadow:inset 0 0 18px #10b98120; transition:.45s;
+}
+.box-detect:before {
+  content:attr(data-label); position:absolute; top:-23px; left:-2px; background:#0d9c6d; color:#fff;
+  padding:5px 8px; font:10px "JetBrains Mono"; white-space:nowrap; border-radius:3px 3px 0 0;
+}
+.camera-label,.camera-time {
+  position:absolute; z-index:2; top:13px; background:#080e18c9; border:1px solid #66758a55;
+  border-radius:5px; padding:6px 8px; font:9px "JetBrains Mono"; color:#dce8f7;
+}
+.camera-label { left:14px; } .camera-time { right:14px; }
+.roi {
+  position:absolute; z-index:2; right:15px; bottom:15px; background:#080d14;
+  border:1px solid var(--green); padding:8px 12px; border-radius:5px; text-align:center; box-shadow:0 5px 16px #0008;
+}
+.roi small { display:block; color:#7be4ba; font:8px "JetBrains Mono"; margin-bottom:5px; }
+.roi strong { font:600 13px "JetBrains Mono"; letter-spacing:1px; }
+.side-panel {
+  min-width:0; min-height:0; padding:14px; display:flex; flex-direction:column; gap:10px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:0 18px 50px #0003;
+}
+.panel-title { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:700; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.detail { min-width:0; }
+.detail label {
+  display:block; color:var(--muted); font-size:9px; text-transform:uppercase;
+  letter-spacing:.8px; margin-bottom:5px;
+}
+.form-section { border-top:1px solid var(--line); padding-top:10px; display:flex; flex-direction:column; gap:8px; min-height:0; }
+.section-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.section-heading strong { font-size:10px; letter-spacing:.2px; }
+.db-tag { border-radius:20px; padding:4px 7px; font-size:8px; font-weight:700; white-space:nowrap; color:#75e0b8; background:#10372d; border:1px solid #17664e; }
+.db-tag.new { color:#f5c66c; background:#382d16; border-color:#6c521d; }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.field { min-width:0; }
+.field.full { grid-column:1 / -1; }
+.field label { display:block; color:var(--muted); font-size:8px; letter-spacing:.55px; text-transform:uppercase; margin:0 0 4px; }
+.field input {
+  display:block; width:100%; min-width:0; height:32px; padding:0 9px;
+  color:var(--text); background:#0b1220; border:1px solid #2b394d; border-radius:5px;
+  outline:none; font:10px Inter,sans-serif;
+}
+.field input:focus { border-color:#3b82f6; box-shadow:0 0 0 2px #3b82f622; }
+.field input::placeholder { color:#59677c; }
+.plate-input { display:flex; align-items:center; gap:7px; }
+.plate-input input { font:600 12px "JetBrains Mono"; letter-spacing:.5px; }
+
+.detail strong { font-size:12px; font-weight:600; }
+.plate { background:#050505; border:1px solid #eee; border-radius:4px; padding:3px 7px; color:white; max-width:100%; }
+.plate input { width:100%; border:0; outline:0; color:#fff; background:transparent; font:600 11px "JetBrains Mono"; letter-spacing:.5px; }
+.plate input:focus { box-shadow:none; }
+.status {
+  display:inline-flex; align-items:center; gap:6px; color:#6ce0b4; background:#10372d;
+  border:1px solid #17664e; border-radius:4px; padding:6px 8px; font-size:9px; font-weight:700;
+}
+.status.visitor { color:#f5c66c; background:#382d16; border-color:#6c521d; }
+.status.unknown { color:#ff8d99; background:#391c24; border-color:#71303c; }
+.confidence { display:flex; align-items:center; gap:9px; }
+.bar { width:86px; max-width:45%; height:5px; background:#29364a; border-radius:5px; overflow:hidden; }
+.bar i { display:block; width:94%; height:100%; background:var(--green); }
+.approve {
+  width:100%; flex:0 0 auto; margin-top:auto; border:1px solid #17664e; background:#10372d; color:#70dfb6;
+  border-radius:6px; padding:10px 12px; font:600 10px Inter; cursor:pointer;
+}
+.approve:hover { background:#14503d; border-color:#20a879; }
+.toast {
+  position:fixed; z-index:20; right:24px; bottom:22px; max-width:min(430px,calc(100vw - 32px));
+  padding:12px 16px; border:1px solid #17664e; border-radius:8px; color:#c8f8e5;
+  background:#10372d; box-shadow:0 12px 35px #0008; font-size:11px; line-height:1.5;
+  opacity:0; transform:translateY(10px); pointer-events:none; transition:.25s ease;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+
+.flash { animation:flash .45s; }
+@keyframes flash { 0% { box-shadow:inset 0 0 0 999px #10b98135; } 100% { box-shadow:none; } }
+@media (max-width:900px) {
+  header { padding:0 16px; }
+  main { width:calc(100% - 24px); padding:12px 0; }
+  .workspace { grid-template-columns:minmax(0,1fr) 300px; gap:10px; }
+  .side-panel { padding:11px; gap:8px; }
+  .fields { gap:6px; }
+  .field input { height:30px; }
+  .cam-meta { font-size:9px; }
+}
+@media (max-width:680px) {
+  html,body { height:auto; min-height:100%; overflow:auto; }
+  .app { height:auto; min-height:100vh; }
+  header { height:auto; min-height:56px; flex-wrap:wrap; padding:10px 14px; }
+  .connection { font-size:10px; }
+  main { flex:none; }
+  .heading { margin-bottom:2px; }
+  .workspace { display:flex; flex-direction:column; }
+  .card { min-height:420px; }
+  .camera { min-height:340px; }
+  .side-panel { min-height:440px; }
+  .approve { margin-top:4px; }
+  .cam-meta { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 13l2-6h14l2 6v6h-2v-2H5v2H3zM5 13h14M7 17h.01M17 17h.01"/></svg></div>
+      TunisANPR
+    </div>
+    <div class="connection" aria-label="System connection status">
+      <span class="connection-item"><i class="dot"></i>Camera connected</span>
+      <span style="color:#475569">·</span>
+      <span class="connection-item"><i class="dot"></i>Database connected</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="heading">
+      <div><div class="eyebrow">Automatic Number Plate Recognition</div><h1>Live Camera</h1></div>
+      <div class="time" id="clock">--:--:--</div>
+    </div>
+
+    <div class="workspace">
+      <section class="card" aria-label="Live camera viewport">
+        <div class="card-head">
+          <div class="cam-title"><span class="live">● LIVE</span>Gate 01 — Main Entrance</div>
+          <div class="cam-meta">CAM-01 · 192.168.1.104 · 1080p</div>
+        </div>
+        <div class="camera" id="camera">
+          <div class="gate l"></div><div class="gate r"></div><div class="barrier"></div><div class="lane"></div><div class="edge l"></div><div class="edge r"></div>
+          <div class="car" id="car"><div class="body"></div><div class="glass"></div><div class="light l"></div><div class="light r"></div><div class="carplate" id="carPlate">214 TN 8492</div></div>
+          <div class="box-detect" id="detectBox" data-label="ID #104 · 0.94"></div>
+          <div class="camera-label">● CAMERA FEED / GATE 01</div>
+          <div class="camera-time" id="feedTime">--:--:--</div>
+          <div class="roi"><small>PLATE DETECTED</small><strong id="roiPlate">214 TN 8492</strong></div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Recognition and visitor details">
+        <div class="panel-title">
+          <span>Gate Check-in</span>
+          <span class="db-tag" id="dbTag">DB Match Found</span>
+        </div>
+
+        <div class="detail">
+          <label for="plateEdit">Recognized Plate · editable</label>
+          <div class="plate"><input id="plateEdit" type="text" value="215 TN 4319" aria-label="Recognized license plate"></div>
+        </div>
+
+        <div class="detail">
+          <label>Vehicle Status</label>
+          <span class="status" id="status">● AUTHORIZED</span>
+        </div>
+
+        <section class="form-section">
+          <div class="section-heading"><strong>Driver &amp; Visitor Details</strong></div>
+          <div class="fields">
+            <div class="field full">
+              <label for="driverName">Driver Full Name</label>
+              <input id="driverName" type="text" placeholder="Enter driver's full name" autocomplete="off">
+            </div>
+            <div class="field full">
+              <label for="company">Company / Organization</label>
+              <input id="company" type="text" placeholder="Enter company or organization" autocomplete="off">
+            </div>
+            <div class="field full">
+              <label for="phone">National ID / Phone</label>
+              <input id="phone" type="text" placeholder="+216 ..." autocomplete="off">
+            </div>
+            <div class="field full">
+              <label for="purpose">Visit Purpose / Notes</label>
+              <input id="purpose" type="text" placeholder="e.g. Delivery - Gate 01" autocomplete="off">
+            </div>
+          </div>
+        </section>
+
+        <div class="fields">
+          <div class="field">
+            <label>OCR Confidence</label>
+            <div class="confidence"><strong id="confidence">98.2%</strong><span class="bar"><i id="confidenceBar"></i></span></div>
+          </div>
+          <div class="field">
+            <label>Last Detection</label>
+            <strong id="detectedAt">--:--:--</strong>
+          </div>
+        </div>
+
+        <button class="approve" id="approve" type="button">✓ Approve &amp; Log Entry</button>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // Mock in-memory database. The unknown plate is intentionally absent.
+  const mockDatabase = {
+    '215 TN 4319': {
+      name: 'Mohamed Ben Ali', company: 'STEG', phone: '+216 98 412 300',
+      purpose: 'Delivery - Gate 01', status: 'AUTHORIZED'
+    },
+    '198 TN 9021': {
+      name: 'Sami Trabelsi', company: 'Poulina Group', phone: '+216 22 540 118',
+      purpose: 'Supplier visit', status: 'VISITOR'
+    },
+    '142 RS 774': {
+      name: 'Amira Gharbi', company: 'Délice Holding', phone: '+216 55 210 640',
+      purpose: 'Maintenance', status: 'AUTHORIZED'
+    },
+    '230 TN 1105': {
+      name: 'Hatem Mansour', company: 'Logistics Partner', phone: '+216 29 310 772',
+      purpose: 'Goods delivery', status: 'UNREGISTERED'
+    },
+    '02-1458': {
+      name: 'Nour Ben Salem', company: 'Independent', phone: '+216 24 111 852',
+      purpose: 'Scheduled appointment', status: 'AUTHORIZED'
+    }
+  };
+
+  const events = [
+    { plate:'215 TN 4319', confidence:98.2, track:105 },
+    { plate:'198 TN 9021', confidence:91.7, track:106 },
+    { plate:'142 RS 774', confidence:96.8, track:107 },
+    { plate:'230 TN 1105', confidence:84.6, track:108 },
+    { plate:'02-1458', confidence:97.1, track:109 },
+    { plate:'777 TN 0001', confidence:89.4, track:110 } // New visitor test case
+  ];
+  let index = 0;
+  let currentPlate = '';
+  let toastTimer;
+
+  function updateClock() {
+    const now = new Date().toLocaleTimeString('en-GB');
+    $('clock').textContent = now;
+    $('feedTime').textContent = now;
+  }
+
+  function normalizePlate(value) {
+    return value.trim().toUpperCase().replace(/\s+/g, ' ');
+  }
+
+  function renderRecord(plate, record) {
+    currentPlate = plate;
+    $('plateEdit').value = plate;
+    $('driverName').value = record?.name || '';
+    $('company').value = record?.company || '';
+    $('phone').value = record?.phone || '';
+    $('purpose').value = record?.purpose || '';
+
+    const tag = $('dbTag');
+    if (record) {
+      tag.textContent = 'DB Match Found';
+      tag.className = 'db-tag';
+    } else {
+      tag.textContent = 'New Visitor — Fill Details';
+      tag.className = 'db-tag new';
+    }
+
+    const status = $('status');
+    const state = record?.status || 'NEW VISITOR';
+    status.textContent = '● ' + state;
+    status.className = 'status' +
+      (state === 'VISITOR' ? ' visitor' :
+       (state === 'UNREGISTERED' || state === 'NEW VISITOR') ? ' unknown' : '');
+    $('approve').textContent = '✓ Approve & Log Entry';
+  }
+
+  function lookupCurrentPlate() {
+    const plate = normalizePlate($('plateEdit').value);
+    renderRecord(plate, mockDatabase[plate]);
+  }
+
+  function detectNextVehicle() {
+    const event = events[index++ % events.length];
+    const now = new Date().toLocaleTimeString('en-GB');
+
+    $('roiPlate').textContent = event.plate;
+    $('carPlate').textContent = event.plate;
+    $('confidence').textContent = event.confidence.toFixed(1) + '%';
+    $('confidenceBar').style.width = event.confidence + '%';
+    $('detectedAt').textContent = now;
+    $('detectBox').dataset.label = `ID #${event.track} · ${(event.confidence / 100).toFixed(2)}`;
+
+    const positions = [['37%','37%'],['49%','42%'],['43%','34%'],['53%','40%'],['32%','38%'],['45%','45%']];
+    const position = positions[(event.track - 105) % positions.length];
+    $('car').style.left = position[0];
+    $('car').style.top = position[1];
+    $('detectBox').style.left = `calc(${position[0]} - 3%)`;
+    $('detectBox').style.top = `calc(${position[1]} - 3%)`;
+
+    renderRecord(event.plate, mockDatabase[event.plate]);
+    $('camera').classList.remove('flash');
+    void $('camera').offsetWidth;
+    $('camera').classList.add('flash');
+    updateClock();
+  }
+
+  function showToast(message) {
+    const toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+  }
+
+  $('plateEdit').addEventListener('change', lookupCurrentPlate);
+  $('plateEdit').addEventListener('blur', lookupCurrentPlate);
+
+  $('approve').addEventListener('click', () => {
+    const plate = normalizePlate($('plateEdit').value);
+    const name = $('driverName').value.trim();
+    const company = $('company').value.trim();
+    const phone = $('phone').value.trim();
+    const purpose = $('purpose').value.trim();
+
+    if (!plate || !name || !company) {
+      showToast('Please enter a license plate, driver name, and company before approval.');
+      return;
+    }
+
+    // Persist edits in this page session so later detections can retrieve them.
+    mockDatabase[plate] = {
+      name, company, phone, purpose,
+      status: 'AUTHORIZED'
+    };
+    currentPlate = plate;
+    $('dbTag').textContent = 'DB Match Found';
+    $('dbTag').className = 'db-tag';
+    $('status').textContent = '● APPROVED';
+    $('status').className = 'status';
+    $('approve').textContent = '✓ Logged';
+    showToast(`Entry logged & barrier opened for ${name} (${company}).`);
+  });
+
+  updateClock();
+  detectNextVehicle();
+  setInterval(updateClock, 1000);
+  setInterval(detectNextVehicle, 7000);
+})();
+</script>
+</body>
+</html>

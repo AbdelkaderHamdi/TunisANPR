@@ -44,3 +44,21 @@ export interface SystemStatus {
   simulationMode: boolean;
   databasePath: string;
 }
+
+export interface CvSettings {
+  simulationMode: boolean;
+  autoSimulationFallback: boolean;
+  cameraSource: string;
+  confidenceThreshold: number;
+  pythonExecutable: string;
+  configPath: string;
+  databasePath: string;
+}
+
+export interface CvSettingsInput {
+  simulationMode: boolean;
+  autoSimulationFallback: boolean;
+  cameraSource: string;
+  confidenceThreshold: number;
+  pythonExecutable: string;
+}

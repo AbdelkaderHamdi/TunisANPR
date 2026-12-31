@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "cv": "python cv_engine/main.py",
-    "cv:install": "python -m pip install -r cv_engine/requirements.txt"
+    "cv:install": "python -m pip install -r cv_engine/requirements.txt",
+    "cv:test": "python -m unittest discover -s cv_engine/tests -v",
+    "cv:install-live": "python -m pip install -r cv_engine/requirements-live.txt"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

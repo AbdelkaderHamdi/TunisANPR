@@ -11,3 +11,9 @@ __pycache__/
 .venv/
 .env
 *.pyc
+
+cv_engine/logs/
+
+# ML model checkpoints can be very large and may have separate licensing terms.
+cv_engine/weights/*.pt
+cv_engine/weights/*.onnx

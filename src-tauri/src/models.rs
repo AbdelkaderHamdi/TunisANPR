@@ -93,3 +93,26 @@ pub struct ExportResult {
     pub path: String,
     pub rows_exported: usize,
 }
+
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CvSettings {
+    pub simulation_mode: bool,
+    pub auto_simulation_fallback: bool,
+    pub camera_source: String,
+    pub confidence_threshold: f64,
+    pub python_executable: String,
+    pub config_path: String,
+    pub database_path: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CvSettingsInput {
+    pub simulation_mode: bool,
+    pub auto_simulation_fallback: bool,
+    pub camera_source: String,
+    pub confidence_threshold: f64,
+    pub python_executable: String,
+}

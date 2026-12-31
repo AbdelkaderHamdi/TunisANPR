@@ -25,10 +25,17 @@ pub fn run() {
             commands::get_logs,
             commands::export_logs_csv,
             commands::get_system_status,
+            commands::report_cv_status,
             commands::trigger_gate_barrier,
             commands::get_registry,
             commands::upsert_vehicle,
-            commands::delete_vehicle
+            commands::delete_vehicle,
+            commands::save_plate_snapshot,
+            commands::get_plate_snapshot,
+            commands::get_cv_settings,
+            commands::update_cv_settings,
+            commands::start_cv_worker,
+            commands::stop_cv_worker
         ])
         .run(tauri::generate_context!())
         .expect("error while running TunisANPR desktop application");

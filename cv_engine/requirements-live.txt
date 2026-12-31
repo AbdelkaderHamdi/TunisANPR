@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Optional live ANPR dependencies. Install only when using a physical camera/model.
+ultralytics>=8.2,<9
+easyocr>=1.7,<2
+filterpy>=1.4.5,<2
+scipy>=1.11,<2
